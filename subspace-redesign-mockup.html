@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Subspace — Redesigned Home Screen (Feedback #01)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple:     #534AB7;
+    --purple-lt:  #EEEDFE;
+    --purple-md:  #AFA9EC;
+    --teal:       #0F6E56;
+    --teal-lt:    #E1F5EE;
+    --amber:      #B86E00;
+    --amber-lt:   #FEF3DC;
+    --bg:         #0E0E12;
+    --surface:    #18181F;
+    --surface2:   #22222C;
+    --border:     rgba(255,255,255,0.07);
+    --text:       #F0EFF8;
+    --muted:      #8885A8;
+    --font:       'DM Sans', sans-serif;
+    --mono:       'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: #0A0A0F;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 80px;
+  }
+
+  /* ── annotation header ── */
+  .annotation-bar {
+    width: 100%;
+    max-width: 900px;
+    background: #1A1020;
+    border: 1px solid #3D2D5C;
+    border-radius: 12px;
+    padding: 16px 24px;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .annotation-bar .tag {
+    background: var(--purple);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .annotation-bar p {
+    font-size: 13px;
+    color: #C4BEDF;
+    line-height: 1.6;
+  }
+  .annotation-bar p b { color: #fff; }
+
+  /* ── comparison wrapper ── */
+  .compare {
+    width: 100%;
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .phone-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 8px;
+    display: inline-block;
+    width: fit-content;
+  }
+  .phone-label.before { background: #2A1A1A; color: #E07070; border: 1px solid #5C2A2A; }
+  .phone-label.after  { background: #0F2A1A; color: #70D4A0; border: 1px solid #1A5C3A; }
+
+  .phone {
+    background: var(--surface);
+    border-radius: 36px;
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 32px 64px rgba(0,0,0,0.5);
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    z-index: 10;
+  }
+
+  /* ── BEFORE phone ── */
+  .before-screen {
+    padding: 36px 0 0;
+    background: #111118;
+    min-height: 580px;
+  }
+
+  .before-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .before-nav .logo { font-size: 18px; font-weight: 700; color: #fff; }
+  .before-nav .logo span { color: var(--purple); }
+  .before-nav .loc { font-size: 10px; color: var(--muted); }
+
+  .before-content { padding: 18px; }
+
+  .before-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .before-tile {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .before-tile .icon { font-size: 18px; margin-bottom: 6px; }
+  .before-tile .label { font-size: 10px; font-weight: 600; color: var(--text); }
+  .before-tile .sub { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+  .before-empty {
+    background: var(--surface2);
+    border: 1px dashed rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 32px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .before-empty .empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.3; }
+  .before-empty h3 { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .before-empty p { font-size: 10px; color: #555; margin-top: 4px; }
+
+  .before-bug {
+    background: #1E1010;
+    border: 1px solid #5C2222;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #E07070;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .before-bug .bug-dot { width: 6px; height: 6px; background: #E07070; border-radius: 50%; flex-shrink: 0; }
+
+  .problem-callout {
+    margin-top: 10px;
+    background: #1E1010;
+    border-left: 3px solid #E07070;
+    border-radius: 0 8px 8px 0;
+    padding: 8px 12px;
+    font-size: 9px;
+    color: #E07070;
+    line-height: 1.5;
+  }
+
+  /* ── AFTER phone ── */
+  .after-screen {
+    padding: 36px 0 0;
+    background: #0E0E14;
+    min-height: 580px;
+  }
+
+  .after-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .after-nav .logo { font-size: 18px; font-weight: 700; color: #fff; }
+  .after-nav .avatar {
+    width: 28px; height: 28px;
+    background: var(--purple);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+
+  .after-content { padding: 20px 18px; }
+
+  .after-greeting { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .after-heading  { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .after-sub      { font-size: 10px; color: var(--muted); margin-bottom: 24px; }
+
+  .after-cards { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-card {
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card.purple {
+    background: linear-gradient(135deg, #2A2560 0%, #1E1A45 100%);
+    border-color: #4A44A0;
+  }
+  .option-card.teal {
+    background: linear-gradient(135deg, #0A3028 0%, #071E18 100%);
+    border-color: #1A5040;
+  }
+  .option-card.amber {
+    background: linear-gradient(135deg, #2E1E00 0%, #1C1200 100%);
+    border-color: #5C3C00;
+  }
+
+  .option-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .option-card.purple .option-icon { background: rgba(83,74,183,0.3); }
+  .option-card.teal   .option-icon { background: rgba(15,110,86,0.3); }
+  .option-card.amber  .option-icon { background: rgba(184,110,0,0.3); }
+
+  .option-text { flex: 1; }
+  .option-title { font-size: 12px; font-weight: 700; color: var(--text); }
+  .option-desc  { font-size: 9px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+  .option-arrow { font-size: 14px; color: rgba(255,255,255,0.3); }
+
+  .after-divider {
+    display: flex; align-items: center; gap: 10px;
+    margin: 18px 0 14px;
+  }
+  .after-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+  .after-divider span { font-size: 9px; color: var(--muted); white-space: nowrap; }
+
+  .quick-deals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .deal-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .deal-pill .deal-logo {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .deal-pill .deal-info .deal-name { font-size: 9px; font-weight: 600; color: var(--text); }
+  .deal-pill .deal-info .deal-off  { font-size: 8px; color: #70D4A0; }
+
+  /* ── improvement notes ── */
+  .notes-section {
+    width: 100%;
+    max-width: 900px;
+    margin-top: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .notes-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple-md);
+    margin-bottom: 16px;
+  }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .note-item {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px;
+    border-left: 3px solid var(--purple);
+  }
+  .note-item.green { border-left-color: var(--teal); }
+  .note-item.amber { border-left-color: var(--amber); }
+  .note-num  { font-size: 10px; font-weight: 700; color: var(--purple-md); margin-bottom: 6px; }
+  .note-item.green .note-num { color: #5DCAA5; }
+  .note-item.amber .note-num { color: #EF9F27; }
+  .note-text { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .note-text b { color: var(--text); }
+
+  @media (max-width: 680px) {
+    .compare { grid-template-columns: 1fr; }
+    .notes-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="annotation-bar">
+  <div class="tag">FEEDBACK #01</div>
+  <p>
+    <b>Observed problem:</b> The current Subspace home screen shows a blank "No Active Subscriptions" state alongside 4 competing action tiles and a leaked code string (<code>quickPayments.noOptions</code>). New users have no clear first action.<br>
+    <b>Proposed fix:</b> Replace with a focused onboarding screen that asks one question and routes users into the right flow immediately.
+  </p>
+</div>
+
+<div class="compare">
+
+  <!-- BEFORE -->
+  <div class="phone-wrap">
+    <span class="phone-label before">✕ &nbsp;Current screen</span>
+    <div class="phone">
+      <div class="before-screen">
+        <div class="before-nav">
+          <div>
+            <div class="logo"><span>S</span>ubSpace</div>
+            <div class="loc">Delivery in minutes · Hyderabad</div>
+          </div>
+          <div style="font-size:10px;color:#555;">EN ▾</div>
+        </div>
+        <div class="before-content">
+          <div class="before-tiles">
+            <div class="before-tile">
+              <div class="icon">➕</div>
+              <div class="label">Add Subscriptions</div>
+              <div class="sub">Track your services</div>
+            </div>
+            <div class="before-tile">
+              <div class="icon">💳</div>
+              <div class="label">Bill Payments</div>
+              <div class="sub">Pay & recharge</div>
+            </div>
+            <div class="before-tile">
+              <div class="icon">🏆</div>
+              <div class="label">Events</div>
+              <div class="sub">Bid to earn rewards</div>
+            </div>
+            <div class="before-tile">
+              <div class="icon">📦</div>
+              <div class="label">Sell Products</div>
+              <div class="sub">List your products</div>
+            </div>
+          </div>
+          <div class="before-empty">
+            <div class="empty-icon">📦</div>
+            <h3>No Active Subscriptions</h3>
+            <p>Start exploring services and manage subscriptions</p>
+          </div>
+          <div class="before-bug">
+            <div class="bug-dot"></div>
+            quickPayments.noOptions
+          </div>
+          <div class="problem-callout">
+            ⚠ Raw i18n key exposed to users — trust issue in a fintech app
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AFTER -->
+  <div class="phone-wrap">
+    <span class="phone-label after">✓ &nbsp;Proposed redesign</span>
+    <div class="phone">
+      <div class="after-screen">
+        <div class="after-nav">
+          <div class="logo">SubSpace</div>
+          <div class="avatar">U</div>
+        </div>
+        <div class="after-content">
+          <div class="after-greeting">Welcome back 👋</div>
+          <div class="after-heading">What do you want to do?</div>
+          <div class="after-sub">Pick one to get started — you can always switch later</div>
+
+          <div class="after-cards">
+            <div class="option-card purple">
+              <div class="option-icon">🎬</div>
+              <div class="option-text">
+                <div class="option-title">Save on subscriptions</div>
+                <div class="option-desc">Netflix, Prime, Spotify up to 80% off</div>
+              </div>
+              <div class="option-arrow">›</div>
+            </div>
+
+            <div class="option-card teal">
+              <div class="option-icon">⚡</div>
+              <div class="option-text">
+                <div class="option-title">Rent something</div>
+                <div class="option-desc">Gadgets and accessories in 10 minutes</div>
+              </div>
+              <div class="option-arrow">›</div>
+            </div>
+
+            <div class="option-card amber">
+              <div class="option-icon">🤝</div>
+              <div class="option-text">
+                <div class="option-title">Split with friends</div>
+                <div class="option-desc">Share costs and track who owes what</div>
+              </div>
+              <div class="option-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="after-divider">
+            <hr/><span>popular right now</span><hr/>
+          </div>
+
+          <div class="quick-deals">
+            <div class="deal-pill">
+              <div class="deal-logo" style="background:#1A1A2E;">🎬</div>
+              <div class="deal-info">
+                <div class="deal-name">Netflix</div>
+                <div class="deal-off">50% off</div>
+              </div>
+            </div>
+            <div class="deal-pill">
+              <div class="deal-logo" style="background:#001F2D;">🎵</div>
+              <div class="deal-info">
+                <div class="deal-name">Spotify</div>
+                <div class="deal-off">40% off</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Notes -->
+<div class="notes-section">
+  <div class="notes-title">What changed and why</div>
+  <div class="notes-grid">
+    <div class="note-item">
+      <div class="note-num">CHANGE 01</div>
+      <div class="note-text"><b>One clear question replaces 4 competing tiles.</b> User knows exactly what to do in under 3 seconds. Reduces cognitive load and improves Day-1 activation.</div>
+    </div>
+    <div class="note-item green">
+      <div class="note-num">CHANGE 02</div>
+      <div class="note-text"><b>Routes users into the right flow immediately.</b> Instead of dumping everything at once, each option leads to a focused experience. Same features — better entry point.</div>
+    </div>
+    <div class="note-item amber">
+      <div class="note-num">CHANGE 03</div>
+      <div class="note-text"><b>Leaked code string removed.</b> "quickPayments.noOptions" replaced with real content. Small fix, but critical for trust in a fintech product handling real money.</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
